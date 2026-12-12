@@ -2,7 +2,7 @@
 
 Kaz 为 DeepSeek Harness（DSH）当前选用的预设叠加工作规则，并附带四个按需加载的技能。启用后，你仍使用原来的标准、PTC 或自定义预设；Kaz 不另建预设，也不添加工具。
 
-当前版本 9.6.4，npm 包名为 `dsh-kazmode`。适配目标从 DSH v0.2.1-rc.3 起；包清单没有声明 DSH 版本约束，仓库测试也不代表已经验证每个后续版本。升级 DSH 后仍需检查插件能否正常加载。
+当前版本 9.6.5，npm 包名为 `dsh-kazmode`。适配目标从 DSH v0.2.1-rc.3 起；包清单没有声明 DSH 版本约束，仓库测试也不代表已经验证每个后续版本。升级 DSH 后仍需检查插件能否正常加载。
 
 ## 安装前：它会影响什么
 
@@ -14,7 +14,7 @@ Kaz 安装在当前 profile，供其中的会话使用。[宿主插件](https://
 
 ## 安装、更新与停用
 
-1. 打开 DSH 插件页，添加 `dsh-kazmode` 并启用。需要固定到本版时，填写 `dsh-kazmode@9.6.4`。
+1. 打开 DSH 插件页，添加 `dsh-kazmode` 并启用。需要固定到本版时，填写 `dsh-kazmode@9.6.5`。
 2. 新建会话，选择平时使用的预设，直接提出任务。模式菜单里不需要出现一个单独的 Kaz 选项。
 3. 检查界面标记：已绑定会话的新会话界面显示「Kaz 已启用」，已有会话顶部显示「· Kaz」。未绑定会话的空白首页可能没有标记。
 
@@ -30,7 +30,7 @@ Kaz 安装在当前 profile，供其中的会话使用。[宿主插件](https://
 
 遇到视觉方案、应用界面或网页样式设计，模型在开始视觉设计或前端实现时加载 UI 审美技能；涉及品牌、文件类型或界面图标，或要绘制应用、插件图标时一并加载图标技能。交付视觉方案时，用可直接渲染的 HTML 展示实现后的样子，保留可编辑源文件，并通过可用的预览方式展示。演示如有模拟内容，应当标清；你要求纯文字、其他格式或不预览时，按你的要求交付。
 
-遇到成篇写作，模型应在写作阶段加载下面的写作技能。若当前任务有相关 Goal，模型应在结束回复前按 DSH 原生策略核对目标状态，而不是把回复结束当作自动执行已停止。
+模型生成或修订任何文本时，都应先加载下面的写作技能。若当前任务有相关 Goal，模型应在结束回复前按 DSH 原生策略核对目标状态，而不是把回复结束当作自动执行已停止。
 
 ## 随包技能
 
@@ -39,11 +39,11 @@ Kaz 安装在当前 profile，供其中的会话使用。[宿主插件](https://
 | 技能 | 用在什么地方 |
 | --- | --- |
 | [icon-craft](https://github.com/Kaczev/dsh-KazMode/blob/main/kaz/skills/icon-craft/SKILL.md) | 规定应用、插件与界面图标怎么构成：身份图标自有底板，主图形、线宽与配色在小尺寸下仍然成立；界面线形图标与真实品牌、文件类型标志只解析不手绘。附带单进程 SVG 解析脚本、预量测索引和深浅底色适配样式。 |
-| [ui-taste](https://github.com/Kaczev/dsh-KazMode/blob/main/kaz/skills/ui-taste/SKILL.md) | 约束 HTML 视觉方案、应用插件界面与网页的密度分类、中性底色与单强调色克制、层级边框、字号对齐和微交互状态。 |
+| [ui-taste](https://github.com/Kaczev/dsh-KazMode/blob/main/kaz/skills/ui-taste/SKILL.md) | 按产品与受众确定视觉语言和布局，优先使用真实素材，并检查交互可访问性、窄屏适配与浏览器效果。 |
 | [windows-command-reliability](https://github.com/Kaczev/dsh-KazMode/blob/main/kaz/skills/windows-command-reliability/SKILL.md) | 编写或排查 Windows 命令，处理 shell 边界、路径引用、编码和文件锁。 |
-| [write-like-a-person](https://github.com/Kaczev/dsh-KazMode/blob/main/kaz/skills/write-like-a-person/SKILL.md) | 创作或实质性修订文章、演讲、报告、文档及较长 UI 文案；从读者与用途出发，依次起草、修改段落、修改句子并核对交付内容。演讲稿另检查翻页提示、字数和时长。 |
+| [write-like-a-person](https://github.com/Kaczev/dsh-KazMode/blob/main/kaz/skills/write-like-a-person/SKILL.md) | 适用于所有文本输出：匹配读者与用途，组织信息，使用完整句子，并确保比拟清楚且不遮蔽事实。 |
 
-你也可以明确要求使用写作技能。普通聊天、代码排查、工作计划和完成摘要，不会仅因含有自然语言就触发它。技能全文仍在上下文时复用，不必反复加载。
+普通聊天、解释、计划、进度更新和完成摘要同样需要先加载写作技能。技能全文仍在上下文时复用，不必反复加载。
 
 ## 没有生效时查哪里
 
