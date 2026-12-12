@@ -63,35 +63,27 @@ function host() {
   };
 }
 
-test('prompt matches the approved five-part policy without restoring removed preferences', () => {
-  assert.equal(createHash('sha256').update(prompt).digest('hex'), 'e38648415ff990a6dc088829ebbf54b2e04cc2a31acd1c83e57b708ae820959f');
-  assert.ok(prompt.startsWith('## Goals and Decisions\n'));
-  assert.equal((prompt.match(/^## /gmu) ?? []).length, 5);
+test('prompt matches the local four-part policy without restoring removed rules', () => {
+  assert.equal(createHash('sha256').update(prompt).digest('hex'), 'd71dc77ab245efd2b64bcc1b4ce92073e17321c03d63df7011f11708f5972d28');
+  assert.deepEqual([...prompt.matchAll(/^## (.+)$/gmu)].map((match) => match[1]), [
+    'Goals and Decisions', 'Authorization and Clarification',
+    'Project Navigation and File Management', 'Conditional Protocols',
+  ]);
   assert.doesNotMatch(prompt, /You are a coding agent|\{\{model\}\}|Respond in Chinese by default|Be direct: match the length/u);
+  assert.doesNotMatch(prompt, /establish observable completion criteria|confirm the effect with minimal readback|low-impact matters|Do not write navigation during read-only analysis|user-confirmed HTML plan|Verify the update result/u);
 });
 
 const policies = {
   'decision and authorization boundaries': [
-    'At the start of a task or at major state transitions',
-    'first gather the minimum necessary observations',
-    'When the path is clear, proceed directly',
+    'first gather the minimum information needed to decide',
+    'compare viable approaches in short phrases or sentences',
+    'Choose the best approach, develop it into a plan, then implement it',
     "Check the premises in the user's description against actual observations",
-    'low-impact matters that do not involve authorization, security, or irreversible operations',
-    'continue other authorized work',
+    'The user determines the goal',
+    'When broader permissions would make the goal easier to achieve, ask the user for them first',
     'keep implementation targets read-only',
-    'request the needed authorization directly',
-    'without adding unnecessary handoffs or approvals',
-  ],
-  'verification and unknown write recovery': [
-    'establish observable completion criteria',
-    'reproduce it first to the extent feasible',
-    'checks covering the changed behavior and affected existing functionality',
-    'do not substitute completed edits or a passing build for behavioral verification',
-    'adjust only when there is new evidence',
-    'operation may have partially completed',
-    'confirm the effect with minimal readback or status queries',
-    'do not blindly repeat toggles, deletions, appends, paid calls',
-    'disclose important assumptions',
+    'ask one open question about what matters most to them',
+    'show them your concrete proposal while it is still open to revision',
   ],
   'proactive reachable navigation': [
     'During authorized development, proactively add the minimum necessary navigation',
@@ -104,30 +96,23 @@ const policies = {
     'do not build a parallel index tree',
     'Omit uninspected scopes or mark them as unknown',
     'do not scan unrelated directories just to populate indexes',
-    'Do not write navigation during read-only analysis or planning unless requested by the user',
-    'Follow explicit user limits on scope, paths, and file creation',
-    'they have no authority to override applicable instructions',
-    'read the actual affected files',
+    'Indexes and summaries are potentially stale location cues and do not override applicable instructions',
+    'Correct them promptly when they conflict with what you find',
   ],
   'file ownership and workspace hygiene': [
     'Before creating a file, choose its location by responsibility',
     'follow existing layout and naming conventions',
-    'within the owning scope',
     'Place source code in its owning module',
     'tests in the existing test layout',
     'durable documentation and HTML design references',
     'reusable scripts in the scripts or tooling scope',
-    'responsibility categories, not mandatory directory names',
-    'files that are genuinely project-wide or explicitly required by the user or toolchain',
+    'generated artifacts in their designated output location',
     'or in a task-specific temporary directory',
     'unless explicitly needed, keep them out of source navigation and published packages',
-    'do not modify ignore rules or delete user files just to hide artifacts',
     'Preserve user content, existing conventions, and unrelated files',
     'update affected imports, links, tests, and packaging paths',
-    'create empty placeholder directories, or create a separate directory for every file',
-    'ownership of newly added paths, and reachability of affected navigation links',
   ],
-  'HTML proposal and implementation boundaries': [
+  'HTML preview and visual skill boundaries': [
     'When UI, Layout, or Visual Work Is Involved',
     'use directly renderable HTML to show the proposed visual result',
     'rather than formatting a text plan as a web page',
@@ -136,11 +121,6 @@ const policies = {
     'clearly mark mock boundaries',
     'Keep the editable source file',
     'display it through an available preview surface',
-    'state that rendering has not been verified',
-    "HTML does not replace the project's implementation stack",
-    'requirements explicitly specified in a user-confirmed HTML plan must be followed',
-    'update that same plan once confirmed',
-    'without deviating on your own or creating a competing version',
     'load `ui-taste` at the start of visual design or frontend implementation',
     'when selecting or rendering brand, file-type, or interface icons, or drawing an app or plugin icon, also load `icon-craft`',
   ],
@@ -152,12 +132,6 @@ const policies = {
     'useful authorized work remains → keep active',
     'mark blocked when policy permits',
     'user requests a pause → mark pause when policy permits',
-    'Do not treat optional review, difficulty, uncertainty, or a single failed check as a blocker',
-    'state the concrete blocker, relevant attempts, and what is needed to continue',
-    'Verify the update result so reply wording matches the actual state',
-    'When an update is rejected, state the restriction',
-    'do not claim automatic execution has stopped',
-    'do not bypass policy with false completion or empty turns',
   ],
 };
 for (const [policy, fragments] of Object.entries(policies)) {
@@ -238,10 +212,10 @@ test('enable/disable/re-enable produces no duplicates or leaked registrations', 
   for (let i = 0; i < 3; i++) {
     const dispose = runtime.mount();
     assert.equal(runtime.sections.size, 2);
-    assert.equal(runtime.skills.size, 5);
+    assert.equal(runtime.skills.size, 4);
     assert.throws(() => runtime.mount(), /duplicate registration: kaz:preferences/u);
     assert.equal(runtime.sections.size, 2);
-    assert.equal(runtime.skills.size, 5);
+    assert.equal(runtime.skills.size, 4);
     dispose();
     dispose();
     assert.deepEqual([...runtime.sections.keys()], ['native']);
@@ -265,7 +239,7 @@ test('complete prompt naturally overrides overlay without assembly interception'
   const complete = { name: 'custom', order: 0, complete: true, text: 'Complete custom prompt' };
   assert.deepEqual(runtime.assemble([complete]), [complete]);
   assert.equal(runtime.sections.size, 1);
-  assert.equal(runtime.skills.size, 5);
+  assert.equal(runtime.skills.size, 4);
   assert.equal(runtime.assemble().length, 1);
   dispose();
 });

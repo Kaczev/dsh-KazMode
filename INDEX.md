@@ -6,13 +6,13 @@
 
 - [使用说明](README.md)：安装、生效范围与维护命令。
 - [包清单](kaz/package.json)：npm 版本、发布资源和运行时入口。
-- [宿主入口](kaz/index.js)：注册 Kaz 提示词和五个随包技能。
-- [系统提示词](kaz/prompt.md)：五部分工作规则：目标决策、授权澄清、实施验证、项目导航与文件管理，以及 UI 视觉、写作和 goal 条件协议。
+- [宿主入口](kaz/index.js)：注册 Kaz 提示词和四个随包技能。
+- [系统提示词](kaz/prompt.md)：目标与决策、授权与澄清、项目导航与文件管理，以及视觉、写作与 Goal 的条件规则。
 
 ## 技能
 
-- [技能目录](kaz/skills/INDEX.md)：自动化恢复、图标构成与 SVG 解析、UI 审美与 HTML 方案、Windows 专项操作与写作。
-- [技能回归](tests/skills.test.mjs)：全目录注册卸载、frontmatter、图标解析器及政策边界。
+- [技能目录](kaz/skills/INDEX.md)：图标构成与 SVG 解析、UI 审美与 HTML 方案、Windows 专项操作与写作。
+- [技能回归](tests/skills.test.mjs)：随包技能注册与卸载、frontmatter、图标解析器及技能边界。
 
 ## 测试与维护
 
