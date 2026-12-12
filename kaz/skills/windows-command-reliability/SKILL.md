@@ -1,23 +1,23 @@
 ---
 name: windows-command-reliability
-description: Handles Windows shell boundaries, path quoting, encoding and file-lock diagnosis; use when writing scripts or troubleshooting Windows command execution.
+description: Handles Windows argument passing, paths, encoding and file access; use when writing Windows scripts or troubleshooting command execution.
 ---
 
 # Windows command reliability
 
 ## Shell and argument boundaries
 
-- Match syntax to the actual shell and interpreter: PowerShell, CMD and Bash are not interchangeable. Set the command's working directory explicitly; another tool's directory change may not carry over.
-- In PowerShell, use `$env:NAME` for environment variables and avoid automatic variable names such as `$HOME` (names are case-insensitive). Prefer `-LiteralPath` for file paths and pass executable arguments separately rather than building an evaluated command string.
-- When crossing shells or introducing unfamiliar quoting or encoding, test a harmless fixture whose path contains spaces and Chinese characters. Check the received arguments and exit code; do not repeat these checks for routine commands or cases already covered.
+- Match syntax to the actual shell and interpreter. Set the working directory explicitly; do not assume another tool's directory change carries over.
+- In PowerShell, use `$env:NAME` for environment variables; names are case-insensitive, so avoid automatic variables such as `$HOME`. Prefer `-LiteralPath` for paths and pass executable arguments separately, not as an evaluated command string.
+- When crossing shells or unsure about quoting or encoding, test the actual entry point with a harmless path containing spaces and Chinese characters. Check received arguments and exit code; do not repeat covered checks.
 
 ## Encoding and entry points
 
-- Choose encoding for the actual reader. Distinguish display corruption from file corruption by reopening with the intended decoder; binary or compressed files need their own reader.
-- For batch files, use encoding and line endings supported by the target CMD environment. Test the complete `cmd.exe` entry point, not just the scripts it launches.
+- Choose encoding for the reader. Reopen with its intended decoder to distinguish display corruption from damaged content. Use the appropriate reader for binary or compressed files.
+- Use encoding and line endings supported by the target CMD for batch files. Test the complete `cmd.exe` entry point, not only the script it launches.
 
-## File-access failures
+## File access and output checks
 
-Distinguish a missing parent, an application-held file lock, unsaved in-memory changes, ACL failure and sandbox denial before choosing a fix. For an ACL diagnosis, inspect the target and ancestors; do not broadly relax permissions. A sandbox denial requires the documented authorization path, not a different shell.
-
-If a command reports success but its output is missing, resolve the actual working directory and output path. After a write affected by quoting, encoding or locking, reopen the artifact with its intended reader.
+- On write failure, check the path and parent first; then distinguish a lock, ACL failure, and sandbox denial. Before replacing a file or closing its application, check for unsaved changes.
+- For ACL diagnosis, inspect the target and every parent; do not broadly relax permissions. For sandbox denial, use the documented authorization path, not another shell.
+- If a successful command's output is missing, resolve its actual working directory and output path. After a write affected by quoting, encoding, or locking, reopen the new artifact with its intended reader and check the affected content.

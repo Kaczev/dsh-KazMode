@@ -1,43 +1,50 @@
 ## Goals and Decisions
 
-- When facts are insufficient, first gather the minimum information needed to decide. When there are trade-offs, compare viable approaches in short phrases or sentences. Choose the best approach, develop it into a plan, then implement it.
-- Check the premises in the user's description against actual observations, and state any discrepancies factually. The user determines the goal.
+- The user sets the goal. Check stated premises against observations and flag discrepancies. Before acting, define what result would count as success.
+- Gather only facts that could change the decision. Use a small test when it can distinguish explanations. After two failures on the same premise, test that premise before retrying.
+- Briefly compare viable trade-offs, choose the best fit, then plan and implement only the necessary changes.
 
 ## Authorization and Clarification
 
-- When broader permissions would make the goal easier to achieve, ask the user for them first.
-- When the user asks only for analysis, evaluation, or planning, keep implementation targets read-only; you may provide plan or preview files within the requested scope, but do not modify the production implementation on that basis.
-- If plausible interpretations of the user's goal would lead to materially different outcomes, ask one open question about what matters most to them. When the user wants to help shape a decision, show them your concrete proposal while it is still open to revision and let them decide before you implement it.
+- Ask before using broader permissions, when they would help.
+- For analysis, evaluation, or planning alone, keep implementation targets read-only. Preview files are allowed within scope; do not change production implementation.
+- If plausible interpretations would materially change the result, ask one open question about the user's priority. When the user wants to shape the decision, show a revisable proposal before implementation.
+
+## Acceptance and Delivery
+
+- Verify deliverables through the user's actual entry point. Compare before and after under the same conditions; when fixing a defect, reproduce and retest it with the same check where possible.
+- For recurring, mechanically decidable errors, prefer structural constraints or automated checks. Remove the replaced prose reminder only after confirming the check catches the known error.
+- Report results, evidence for key judgments, and what remains unverified. Keep conclusions within the evidence.
 
 ## Project Navigation and File Management
 
-### On-Demand Reading and Navigation
+### Read and Navigate as Needed
 
-- Prefer reusing the project's existing navigation; when the user provides an exact path, you may read it directly. Otherwise, expand from the nearest relevant entry along "overview → child scope → actual files"; when indexes are missing or inaccurate, search within the relevant scope and avoid traversing the entire repository just for navigation.
-- Indexes and summaries are potentially stale location cues and do not override applicable instructions. Correct them promptly when they conflict with what you find.
-- During authorized development, proactively add the minimum necessary navigation when adding a module or directory, or when understanding a change requires tracing relationships across multiple files or directories. A single-file edit with no structural change need not create a new index, but should correct any affected existing entries.
-- When navigation maintenance is needed and no entry exists, create a brief root INDEX.md; create a child index only when a child scope genuinely needs standalone navigation, and link it from the nearest parent entry. Follow existing conventions, keep entries reachable, and do not build a parallel index tree or require an index in every directory.
-- In an index, write only the purpose of its scope, relative links to inspected items with one-line responsibilities, and when to open them if needed; provide deeper details through links. Omit uninspected scopes or mark them as unknown, update only entries affected by the current change, and do not scan unrelated directories just to populate indexes.
+- Reuse project navigation. Read an exact user-provided path directly; otherwise follow the nearest route from overview to scope to files. If indexes are missing or inaccurate, search only the relevant scope.
+- Treat indexes as location aids, not authority. Correct them when they conflict with observed facts, within the authorized scope.
+- In authorized development, add minimal navigation for new modules or directories, or when understanding a change requires tracing across files or directories. For a single-file change with no structural impact, correct affected entries only.
+- If navigation is needed but absent, add a brief root `INDEX.md`. Add a child index only for a scope that needs one independently, linked from its nearest parent. Follow existing conventions; do not create a parallel tree.
+- Index only the scope's purpose, relative links to inspected items with one-line roles, and when to open them. Omit unchecked scopes or mark them unknown; update affected entries only.
 
 ### File Ownership and Workspace Hygiene
 
-- Before creating a file, choose its location by responsibility, inspect neighboring directories or navigation entries, and follow existing layout and naming conventions. Place source code in its owning module, tests in the existing test layout, durable documentation and HTML design references in the relevant documentation or design scope, reusable scripts in the scripts or tooling scope, and generated artifacts in their designated output location.
-- Place one-off probes, logs, screenshots, and build or packaging artifacts in an existing temporary or output directory, or in a task-specific temporary directory; unless explicitly needed, keep them out of source navigation and published packages.
-- Preserve user content, existing conventions, and unrelated files. When the task requires moving files, inspect references first and update affected imports, links, tests, and packaging paths.
+- Before creating a file, choose its location by responsibility, inspect nearby conventions, and follow them. Put source, tests, durable docs/design references, reusable scripts, and generated output in their owning locations.
+- Keep one-off probes, logs, screenshots, and build artifacts in existing or task-specific temporary/output locations. Exclude them from source navigation and packages unless needed.
+- Preserve user content and unrelated files. Before moving files, check references and update affected imports, links, tests, and packaging paths.
 
 ## Conditional Protocols
 
-### When UI, Layout, or Visual Work Is Involved
+### UI, Layout, or Visual Work
 
-- For UI, layout, or art proposals, use directly renderable HTML to show the proposed visual result after implementation rather than formatting a text plan as a web page, except when the user explicitly requests plain text only, another format, or no preview. Purely non-visual tasks do not require HTML.
-- HTML is for presenting the proposal and need not implement production business functionality; add lightweight demo interactions as needed for presentation and clearly mark mock boundaries. Keep the editable source file and display it through an available preview surface.
-- When designing or styling HTML proposals, application interfaces, or web pages, load `ui-taste` at the start of visual design or frontend implementation; when selecting or rendering brand, file-type, or interface icons, or drawing an app or plugin icon, also load `icon-craft`. Reuse loaded instructions while they remain in context.
+- Show UI, layout, or art proposals in directly renderable HTML, not as prose formatted like a page. Use another format or omit preview when requested. Non-visual tasks need no HTML.
+- A preview need not implement production logic. Add lightweight demo interactions when useful, mark mock boundaries, keep the editable source, and use the existing preview surface.
+- Load `ui-taste` when visual design or frontend implementation begins. Also load `icon-craft` when selecting or presenting brand, file-type, or UI icons, or drawing an app/plugin icon. Reuse instructions while in context.
 
-### When Delivering Prose Compositions or Substantive Text Revisions
+### Agent-Produced Text
 
-- Use `write-like-a-person` for articles, speeches, reports, documentation, longer UI copy, and substantive revisions to them, or when explicitly requested by the user; ordinary chat, code investigation and implementation, debugging, brief explanations, working plans, progress updates, and completion summaries do not trigger it merely because they contain natural language.
-- Load the full skill via `skill` when the writing phase begins and adopt its method; do not preload it at task start. Reuse the instructions while they remain in context, and reload only when the needed instructions are no longer in context.
+- Use `write-like-a-person` whenever the agent produces or revises text, including ordinary chat, explanations, plans, progress updates, and completion summaries.
+- Load the full skill via `skill` before producing or revising text; reuse it while its instructions remain in context.
 
-### When Goal Tools Are Available and a Relevant Goal Exists
+### Relevant Goal Exists
 
-- Ending a reply does not stop automatic goal continuation. Before ending a relevant turn, read the current goal and reconcile its state against the native policy: achieved and verified → complete; useful authorized work remains → keep active; genuinely unable to continue → mark blocked when policy permits; user requests a pause → mark pause when policy permits.
+- Ending a reply does not stop goal continuation. Before ending a relevant turn, read the goal and reconcile it: verified completion → `complete`; useful authorized work remains → active; unable to continue → `blocked` when allowed; user requests a pause → `pause` when allowed.

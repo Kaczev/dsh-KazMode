@@ -63,10 +63,10 @@ function host() {
   };
 }
 
-test('prompt matches the local four-part policy without restoring removed rules', () => {
-  assert.equal(createHash('sha256').update(prompt).digest('hex'), 'd71dc77ab245efd2b64bcc1b4ce92073e17321c03d63df7011f11708f5972d28');
+test('prompt matches the local policy without restoring removed rules', () => {
+  assert.equal(createHash('sha256').update(prompt).digest('hex'), '6691b7f1e3daa3552e6701385109fca21802b25c26de91d273c1349a9b557c6d');
   assert.deepEqual([...prompt.matchAll(/^## (.+)$/gmu)].map((match) => match[1]), [
-    'Goals and Decisions', 'Authorization and Clarification',
+    'Goals and Decisions', 'Authorization and Clarification', 'Acceptance and Delivery',
     'Project Navigation and File Management', 'Conditional Protocols',
   ]);
   assert.doesNotMatch(prompt, /You are a coding agent|\{\{model\}\}|Respond in Chinese by default|Be direct: match the length/u);
@@ -75,63 +75,57 @@ test('prompt matches the local four-part policy without restoring removed rules'
 
 const policies = {
   'decision and authorization boundaries': [
-    'first gather the minimum information needed to decide',
-    'compare viable approaches in short phrases or sentences',
-    'Choose the best approach, develop it into a plan, then implement it',
-    "Check the premises in the user's description against actual observations",
-    'The user determines the goal',
-    'When broader permissions would make the goal easier to achieve, ask the user for them first',
+    'Gather only facts that could change the decision',
+    'Briefly compare viable trade-offs',
+    'choose the best fit, then plan and implement only the necessary changes',
+    'Check stated premises against observations and flag discrepancies',
+    'The user sets the goal',
+    'Ask before using broader permissions',
     'keep implementation targets read-only',
-    'ask one open question about what matters most to them',
-    'show them your concrete proposal while it is still open to revision',
+    'ask one open question about the user\'s priority',
+    'show a revisable proposal before implementation',
   ],
   'proactive reachable navigation': [
-    'During authorized development, proactively add the minimum necessary navigation',
-    'when adding a module or directory',
-    'tracing relationships across multiple files or directories',
-    'A single-file edit with no structural change need not create a new index',
-    'correct any affected existing entries',
-    'create a brief root INDEX.md',
-    'link it from the nearest parent entry',
-    'do not build a parallel index tree',
-    'Omit uninspected scopes or mark them as unknown',
-    'do not scan unrelated directories just to populate indexes',
-    'Indexes and summaries are potentially stale location cues and do not override applicable instructions',
-    'Correct them promptly when they conflict with what you find',
+    'In authorized development, add minimal navigation',
+    'for new modules or directories',
+    'tracing across files or directories',
+    'For a single-file change with no structural impact, correct affected entries only',
+    'add a brief root `INDEX.md`',
+    'linked from its nearest parent',
+    'do not create a parallel tree',
+    'Omit unchecked scopes or mark them unknown',
+    'search only the relevant scope',
+    'Treat indexes as location aids, not authority',
+    'Correct them when they conflict with observed facts',
   ],
   'file ownership and workspace hygiene': [
-    'Before creating a file, choose its location by responsibility',
-    'follow existing layout and naming conventions',
-    'Place source code in its owning module',
-    'tests in the existing test layout',
-    'durable documentation and HTML design references',
-    'reusable scripts in the scripts or tooling scope',
-    'generated artifacts in their designated output location',
-    'or in a task-specific temporary directory',
-    'unless explicitly needed, keep them out of source navigation and published packages',
-    'Preserve user content, existing conventions, and unrelated files',
+    'choose its location by responsibility',
+    'inspect nearby conventions, and follow them',
+    'Put source, tests, durable docs/design references, reusable scripts, and generated output in their owning locations',
+    'task-specific temporary/output locations',
+    'Exclude them from source navigation and packages unless needed',
+    'Preserve user content and unrelated files',
     'update affected imports, links, tests, and packaging paths',
   ],
   'HTML preview and visual skill boundaries': [
-    'When UI, Layout, or Visual Work Is Involved',
-    'use directly renderable HTML to show the proposed visual result',
-    'rather than formatting a text plan as a web page',
-    'except when the user explicitly requests plain text only, another format, or no preview',
-    'Purely non-visual tasks do not require HTML',
-    'clearly mark mock boundaries',
-    'Keep the editable source file',
-    'display it through an available preview surface',
-    'load `ui-taste` at the start of visual design or frontend implementation',
-    'when selecting or rendering brand, file-type, or interface icons, or drawing an app or plugin icon, also load `icon-craft`',
+    'UI, layout, or art proposals in directly renderable HTML',
+    'not as prose formatted like a page',
+    'Use another format or omit preview when requested',
+    'Non-visual tasks need no HTML',
+    'mark mock boundaries',
+    'keep the editable source',
+    'use the existing preview surface',
+    'Load `ui-taste` when visual design or frontend implementation begins',
+    'Also load `icon-craft` when selecting or presenting brand, file-type, or UI icons',
   ],
   'goal state and native policy': [
-    'When Goal Tools Are Available and a Relevant Goal Exists',
-    'Ending a reply does not stop automatic goal continuation',
-    'read the current goal and reconcile its state against the native policy',
-    'achieved and verified → complete',
-    'useful authorized work remains → keep active',
-    'mark blocked when policy permits',
-    'user requests a pause → mark pause when policy permits',
+    '### Relevant Goal Exists',
+    'Ending a reply does not stop goal continuation',
+    'read the goal and reconcile it',
+    'verified completion → `complete`',
+    'useful authorized work remains → active',
+    'unable to continue → `blocked` when allowed',
+    'user requests a pause → `pause` when allowed',
   ],
 };
 for (const [policy, fragments] of Object.entries(policies)) {
@@ -140,24 +134,15 @@ for (const [policy, fragments] of Object.entries(policies)) {
   });
 }
 
-test('writing skill remains scoped to prose deliverables in prompt and catalog', () => {
+test('writing skill applies to all agent-produced text in prompt and catalog', () => {
   const { description } = parse(/^---\r?\n([\s\S]*?)\r?\n---/u.exec(skillSource)[1]);
   for (const fragment of [
-    'Use `write-like-a-person` for articles, speeches, reports, documentation, longer UI copy',
-    'or when explicitly requested by the user',
-    'ordinary chat, code investigation and implementation, debugging, brief explanations, working plans, progress updates, and completion summaries do not trigger it',
-    'when the writing phase begins and adopt its method',
-    'do not preload it at task start',
-    'reload only when the needed instructions are no longer in context',
+    'Use `write-like-a-person` whenever the agent produces or revises text',
+    'including ordinary chat, explanations, plans, progress updates, and completion summaries',
+    'Load the full skill via `skill` before producing or revising text',
+    'reuse it while its instructions remain in context',
   ]) assert.ok(prompt.includes(fragment), `missing writing rule: ${fragment}`);
-  assert.match(description, /requested deliverable is a prose composition or substantive prose revision/u);
-  assert.match(description, /user explicitly asks to apply/u);
-  assert.match(description, /Do not load solely for ordinary chat replies/u);
-  assert.match(description, /when the writing phase begins, not at task startup/u);
-  assert.match(description, /reuse loaded instructions while available in context/u);
-  for (const text of [prompt, description]) {
-    assert.doesNotMatch(text, /any text meant to be read or heard|including chat replies|loaded many turns ago/u);
-  }
+  assert.match(description, /Use whenever the agent produces or revises text/u);
 });
 
 test('Host overlay preserves native persona and follows central placement', () => {
@@ -191,12 +176,15 @@ test('runtime skill exposes full actual body, frontmatter, and package-local res
   assert.equal(skill.description, metadata.description);
   assert.equal(skill.source, 'runtime');
   assert.equal(skill.content, body);
-  assert.deepEqual([...skill.content.matchAll(/^## \d\. (.+)$/gmu)].map((match) => match[1]), [
-    'Before drafting', 'Draft', 'Revise paragraphs', 'Revise sentences',
-    'Scripts intended for speaking', 'Before delivery',
+  assert.deepEqual([...skill.content.matchAll(/^## (.+)$/gmu)].map((match) => match[1]), [
+    'Match the style', 'Organize information', 'Complete sentences', 'Use 比拟',
   ]);
-  assert.ok(skill.content.includes('do not choose a candidate by guesswork'));
-  assert.ok(skill.content.includes('Adding a hedge or removing a connective alone does not repair an unsupported claim.'));
+  assert.ok(skill.content.includes('match its register, vocabulary, sentence rhythm, punctuation, openings, and transitions'));
+  assert.ok(skill.content.includes('moving from known to new'));
+  assert.equal(skill.content.match(/Write complete prose sentences with an explicit subject\./gu)?.length, 1);
+  assert.ok(skill.content.includes('personification presents a nonhuman subject as human'));
+  assert.ok(skill.content.includes('objectification presents a human subject as nonhuman'));
+  assert.ok(skill.content.includes('do not let it obscure what literally happened'));
   assert.doesNotMatch(skill.content, /^- (?:No|Yes|Machine|Person):/mu);
   assert.equal(skill.path, fileURLToPath(skillUrl));
   assert.deepEqual(skill.resourceBase, {

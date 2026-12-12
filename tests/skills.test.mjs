@@ -60,7 +60,7 @@ test('partial skill registration failure leaves no prompt or skill behind', () =
 
 test('navigation rules require inspected links and stale-cue correction', () => {
   const prompt = readFileSync(new URL('../kaz/prompt.md', import.meta.url), 'utf8');
-  for (const fragment of ['Indexes and summaries are potentially stale location cues', 'do not override applicable instructions', 'Correct them promptly when they conflict with what you find', 'relative links to inspected items']) assert.ok(prompt.includes(fragment), `missing navigation policy: ${fragment}`);
+  for (const fragment of ['Treat indexes as location aids, not authority', 'Correct them when they conflict with observed facts', 'relative links to inspected items']) assert.ok(prompt.includes(fragment), `missing navigation policy: ${fragment}`);
   assert.doesNotMatch(prompt, /Photoshop|Unity|ComfyUI|RootOfDecite|Kaczev/u);
 });
 
@@ -74,27 +74,27 @@ test('removed skill is absent from discovery and current documentation', () => {
   assert.doesNotMatch(readme, /automation-recovery/u);
 });
 
-test('Windows command skill retains shell and file-access safeguards', () => {
+test('Windows command skill retains shell, entry-point and file-access safeguards', () => {
   const windows = readFileSync(new URL('../kaz/skills/windows-command-reliability/SKILL.md', import.meta.url), 'utf8');
-  for (const fragment of ['-LiteralPath', '$env:NAME', '$HOME', 'spaces and Chinese characters', 'received arguments and exit code', 'already covered', 'cmd.exe', 'file lock', 'sandbox denial']) assert.ok(windows.includes(fragment));
+  for (const fragment of ['-LiteralPath', '$env:NAME', '$HOME', 'spaces and Chinese characters', 'received arguments and exit code', 'covered checks', 'cmd.exe', 'lock', 'sandbox denial', 'unsaved changes', 'every parent']) assert.ok(windows.includes(fragment));
   assert.doesNotMatch(windows, /Exercise only relevant edge cases/u);
 });
 
-test('ui-taste and icon-craft cover HTML proposals, anti-slop discipline, identity tiles, and single-process SVG rendering', () => {
+test('ui-taste follows upstream product-led aesthetics and verifies responsive surfaces; icon-craft remains intact', () => {
   const uiTaste = readFileSync(new URL('../kaz/skills/ui-taste/SKILL.md', import.meta.url), 'utf8');
   for (const fragment of [
-    'HTML visual proposals',
-    'Application, workbench, and plugin UI',
-    '90%–95% of the surface neutral',
-    'violet/indigo/lavender',
-    'Two container levels maximum',
-    '4px / 8px',
-    'tabular-nums',
-    'prefers-reduced-motion: reduce',
+    'HTML proposals',
+    'Apps, workbenches and plugin UI',
+    'Showcases and landing pages',
+    'feel deliberate and coherent',
+    'actual product, interface, people or relevant photography',
+    'reduced-motion preferences',
+    'including 320px when relevant',
+    'actual page in a browser',
   ]) assert.ok(uiTaste.includes(fragment), `missing ui-taste rule: ${fragment}`);
   assert.doesNotMatch(uiTaste, /load `icon-craft`/u);
   const prompt = readFileSync(new URL('../kaz/prompt.md', import.meta.url), 'utf8');
-  assert.match(prompt, /also load `icon-craft`/u);
+  assert.match(prompt, /[Aa]lso load `icon-craft`/u);
 
   const iconDir = fileURLToPath(new URL('../kaz/skills/icon-craft/', import.meta.url));
   const iconSkill = readFileSync(join(iconDir, 'SKILL.md'), 'utf8');
