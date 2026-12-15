@@ -16,7 +16,3 @@ Introduce terms and people before relying on them. Connect each new point to inf
 ## Complete sentences
 
 Write complete prose sentences with an explicit subject.
-
-## Use 比拟
-
-比拟 presents one kind of subject through the actions or qualities of another: personification presents a nonhuman subject as human; objectification presents a human subject as nonhuman. Make the transferred action or quality clear enough for the reader to recognize both the subject and the intended comparison. Keep the figurative description consistent, and do not let it obscure what literally happened or what claim the sentence makes.

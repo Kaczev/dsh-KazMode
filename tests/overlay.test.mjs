@@ -177,14 +177,12 @@ test('runtime skill exposes full actual body, frontmatter, and package-local res
   assert.equal(skill.source, 'runtime');
   assert.equal(skill.content, body);
   assert.deepEqual([...skill.content.matchAll(/^## (.+)$/gmu)].map((match) => match[1]), [
-    'Match the style', 'Organize information', 'Complete sentences', 'Use 比拟',
+    'Match the style', 'Organize information', 'Complete sentences',
   ]);
   assert.ok(skill.content.includes('match its register, vocabulary, sentence rhythm, punctuation, openings, and transitions'));
   assert.ok(skill.content.includes('moving from known to new'));
   assert.equal(skill.content.match(/Write complete prose sentences with an explicit subject\./gu)?.length, 1);
-  assert.ok(skill.content.includes('personification presents a nonhuman subject as human'));
-  assert.ok(skill.content.includes('objectification presents a human subject as nonhuman'));
-  assert.ok(skill.content.includes('do not let it obscure what literally happened'));
+  assert.doesNotMatch(skill.content, /比拟|personification presents|objectification presents|do not let it obscure what literally happened/u);
   assert.doesNotMatch(skill.content, /^- (?:No|Yes|Machine|Person):/mu);
   assert.equal(skill.path, fileURLToPath(skillUrl));
   assert.deepEqual(skill.resourceBase, {
