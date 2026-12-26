@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
@@ -63,27 +62,23 @@ function host() {
   };
 }
 
-test('prompt matches the local policy without restoring removed rules', () => {
-  assert.equal(createHash('sha256').update(prompt).digest('hex'), '6691b7f1e3daa3552e6701385109fca21802b25c26de91d273c1349a9b557c6d');
+test('prompt contains only the retained decision, permission, navigation and goal rules', () => {
   assert.deepEqual([...prompt.matchAll(/^## (.+)$/gmu)].map((match) => match[1]), [
-    'Goals and Decisions', 'Authorization and Clarification', 'Acceptance and Delivery',
-    'Project Navigation and File Management', 'Conditional Protocols',
+    'Goals and Decisions', 'Permissions', 'Project Navigation and File Management', 'Goal Management',
   ]);
+  assert.match(prompt, /present multiple viable approaches and compare their trade-offs\. Choose the best fit and proceed without waiting for the user to decide\./u);
+  assert.match(prompt, /ask the user for them before attempting a more complicated workaround under current restrictions\. Do not assume the user intentionally chose the current restrictions\./u);
   assert.doesNotMatch(prompt, /You are a coding agent|\{\{model\}\}|Respond in Chinese by default|Be direct: match the length/u);
-  assert.doesNotMatch(prompt, /establish observable completion criteria|confirm the effect with minimal readback|low-impact matters|Do not write navigation during read-only analysis|user-confirmed HTML plan|Verify the update result/u);
+  assert.doesNotMatch(prompt, /Acceptance and Delivery|Conditional Protocols|write-like-a-person|ui-taste|icon-craft|establish observable completion criteria|confirm the effect with minimal readback|low-impact matters|user-confirmed HTML plan/u);
 });
 
 const policies = {
-  'decision and authorization boundaries': [
-    'Gather only facts that could change the decision',
-    'Briefly compare viable trade-offs',
-    'choose the best fit, then plan and implement only the necessary changes',
-    'Check stated premises against observations and flag discrepancies',
-    'The user sets the goal',
-    'Ask before using broader permissions',
-    'keep implementation targets read-only',
-    'ask one open question about the user\'s priority',
-    'show a revisable proposal before implementation',
+  'decision and permission rules': [
+    'present multiple viable approaches and compare their trade-offs',
+    'Choose the best fit and proceed without waiting for the user to decide',
+    'When broader permissions would make a task substantially easier or more efficient',
+    'before attempting a more complicated workaround under current restrictions',
+    'Do not assume the user intentionally chose the current restrictions',
   ],
   'proactive reachable navigation': [
     'In authorized development, add minimal navigation',
@@ -107,19 +102,8 @@ const policies = {
     'Preserve user content and unrelated files',
     'update affected imports, links, tests, and packaging paths',
   ],
-  'HTML preview and visual skill boundaries': [
-    'UI, layout, or art proposals in directly renderable HTML',
-    'not as prose formatted like a page',
-    'Use another format or omit preview when requested',
-    'Non-visual tasks need no HTML',
-    'mark mock boundaries',
-    'keep the editable source',
-    'use the existing preview surface',
-    'Load `ui-taste` when visual design or frontend implementation begins',
-    'Also load `icon-craft` when selecting or presenting brand, file-type, or UI icons',
-  ],
-  'goal state and native policy': [
-    '### Relevant Goal Exists',
+  'goal state management': [
+    '## Goal Management',
     'Ending a reply does not stop goal continuation',
     'read the goal and reconcile it',
     'verified completion → `complete`',
@@ -134,15 +118,10 @@ for (const [policy, fragments] of Object.entries(policies)) {
   });
 }
 
-test('writing skill applies to all agent-produced text in prompt and catalog', () => {
+test('writing skill is registered without a redundant trigger in the prompt', () => {
   const { description } = parse(/^---\r?\n([\s\S]*?)\r?\n---/u.exec(skillSource)[1]);
-  for (const fragment of [
-    'Use `write-like-a-person` whenever the agent produces or revises text',
-    'including ordinary chat, explanations, plans, progress updates, and completion summaries',
-    'Load the full skill via `skill` before producing or revising text',
-    'reuse it while its instructions remain in context',
-  ]) assert.ok(prompt.includes(fragment), `missing writing rule: ${fragment}`);
   assert.match(description, /Use whenever the agent produces or revises text/u);
+  assert.doesNotMatch(prompt, /write-like-a-person/u);
 });
 
 test('Host overlay preserves native persona and follows central placement', () => {
@@ -177,11 +156,13 @@ test('runtime skill exposes full actual body, frontmatter, and package-local res
   assert.equal(skill.source, 'runtime');
   assert.equal(skill.content, body);
   assert.deepEqual([...skill.content.matchAll(/^## (.+)$/gmu)].map((match) => match[1]), [
-    'Match the style', 'Organize information', 'Complete sentences',
+    "Know who you're writing to", 'Write from a point of view', 'Choose what matters',
+    'Follow the thought', 'Write in a fitting voice', 'Read it as the reader',
   ]);
-  assert.ok(skill.content.includes('match its register, vocabulary, sentence rhythm, punctuation, openings, and transitions'));
-  assert.ok(skill.content.includes('moving from known to new'));
-  assert.equal(skill.content.match(/Write complete prose sentences with an explicit subject\./gu)?.length, 1);
+  const prose = skill.content.replace(/\s+/gu, ' ');
+  assert.ok(prose.includes('form or revise your own views as you go'));
+  assert.ok(prose.includes("When writing on someone else's behalf, represent their perspective faithfully."));
+  assert.ok(prose.includes('Make it clear who is doing what.'));
   assert.doesNotMatch(skill.content, /比拟|personification presents|objectification presents|do not let it obscure what literally happened/u);
   assert.doesNotMatch(skill.content, /^- (?:No|Yes|Machine|Person):/mu);
   assert.equal(skill.path, fileURLToPath(skillUrl));

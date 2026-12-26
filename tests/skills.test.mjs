@@ -80,21 +80,21 @@ test('Windows command skill retains shell, entry-point and file-access safeguard
   assert.doesNotMatch(windows, /Exercise only relevant edge cases/u);
 });
 
-test('ui-taste follows upstream product-led aesthetics and verifies responsive surfaces; icon-craft remains intact', () => {
+test('ui-taste follows the scoped upstream design direction; icon-craft remains intact', () => {
   const uiTaste = readFileSync(new URL('../kaz/skills/ui-taste/SKILL.md', import.meta.url), 'utf8');
   for (const fragment of [
-    'HTML proposals',
-    'Apps, workbenches and plugin UI',
-    'Showcases and landing pages',
-    'feel deliberate and coherent',
-    'actual product, interface, people or relevant photography',
+    'Respect the brief, language, identity, stack, accessibility and behavior',
+    'Critique the biggest issue first',
+    'Let one subject or typographic idea dominate',
+    'Do not style operational tools like posters',
+    'Let the actual product, interface, people or relevant photography carry the page',
+    'Never invent claims, commands, terms, features or success',
     'reduced-motion preferences',
     'including 320px when relevant',
     'actual page in a browser',
   ]) assert.ok(uiTaste.includes(fragment), `missing ui-taste rule: ${fragment}`);
-  assert.doesNotMatch(uiTaste, /load `icon-craft`/u);
   const prompt = readFileSync(new URL('../kaz/prompt.md', import.meta.url), 'utf8');
-  assert.match(prompt, /[Aa]lso load `icon-craft`/u);
+  assert.doesNotMatch(prompt, /load `(?:ui-taste|icon-craft)`/u);
 
   const iconDir = fileURLToPath(new URL('../kaz/skills/icon-craft/', import.meta.url));
   const iconSkill = readFileSync(join(iconDir, 'SKILL.md'), 'utf8');
@@ -107,6 +107,8 @@ test('ui-taste follows upstream product-led aesthetics and verifies responsive s
   }
   const resolverSource = readFileSync(join(iconDir, 'scripts/icons.mjs'), 'utf8');
   assert.doesNotMatch(resolverSource, /child_process|spawnSync|execFileSync|process\.exit\(/u);
+  assert.ok(resolverSource.includes('<(metadata|title|desc)(?=[\\t\\n\\r />])'), 'SVG description stripping must avoid matching longer element names');
+  assert.ok(resolverSource.includes("/gi, ' ')"), 'SVG description stripping must retain a separator');
 
   const idx = loadIndex();
   assert.ok(idx.apps.length >= 400);

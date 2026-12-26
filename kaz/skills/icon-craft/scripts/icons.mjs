@@ -120,7 +120,8 @@ const logoNames = async () =>
 
 function rawLogo(text) {
   const t = text
-    .replace(/<\?xml[\s\S]*?\?>|<!DOCTYPE[^>]*>|<!--[\s\S]*?-->|<metadata[\s\S]*?<\/metadata>|<title>[\s\S]*?<\/title>|<desc>[\s\S]*?<\/desc>/gi, '')
+    // Preserve separators so adjacent XML tokens remain distinct when metadata is removed.
+    .replace(/<\?xml[\s\S]*?\?>|<!DOCTYPE[^>]*>|<!--[\s\S]*?-->|<(metadata|title|desc)(?=[\t\n\r />])[^>]*>[\s\S]*?<\/\1[\t\n\r ]*>/gi, ' ')
     .trim();
   const root = t.match(/<svg\b([^>]*)>/i);
   if (!root) throw new Error('not an svg');

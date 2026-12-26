@@ -1,24 +1,25 @@
 ---
 name: ui-taste
-description: Guides visual design, layout, typography, imagery, restrained motion and responsive checks; use when designing or styling HTML proposals, application interfaces, plugins or web pages. Do not load for purely backend, CLI or non-visual tasks; reuse while in context.
+description: Guides the design, implementation and critique of distinctive, accessible websites and working interfaces. Use for new frontend work, redesigns or generic AI-looking UI; do not load for purely backend, CLI or non-visual tasks.
 ---
 
-# UI taste and HTML proposals
+# UI taste
 
-Use the visual language appropriate to the product and audience. Make each surface feel deliberate and coherent, not assembled from a generic template.
+Respect the brief, language, identity, stack, accessibility and behavior. Keep edits within scope. Critique the biggest issue first. Make each surface feel deliberate and coherent, not assembled from a generic template.
 
-## Classify the surface
+## Direction
 
-- **HTML proposals:** Provide a self-contained, directly renderable page at realistic scale. Add small interactions only when they clarify behavior. Identify mock content and nonfunctional actions without distracting from the design.
-- **Apps, workbenches and plugin UI:** Prioritize scannability, useful density and the host design system. Reuse its colour, surface, border and type tokens. Do not style operational tools like posters.
-- **Showcases and landing pages:** Give sections distinct purposes and a clear visual rhythm. Let the actual product, interface, people or relevant photography carry the page; use decoration only when it supports the subject.
-
-## Visual decisions
-
-- Choose type, colour, spacing, shapes and imagery as one system suited to the brand and content. Keep text readable and hierarchy clear; avoid arbitrary accent palettes, gratuitous gradients, glow, glass effects and nested boxes.
+- Choose type, colour, spacing, shapes and imagery as one system suited to the product and audience. Keep text readable and hierarchy clear; avoid arbitrary accent palettes and gratuitous decoration.
+- For a public opening, make the offer and next step clear quickly. Let one subject or typographic idea dominate, group the words, and use plain language. Keep required text alternatives.
 - Prefer real product UI, assets, photographs and recognizable icons when they are available and relevant. Do not invent product facts or present mock assets as real.
 - Use motion sparingly for meaningful feedback or emphasis. Keep interactions usable without motion and respect reduced-motion preferences.
-- Keep controls clear and keyboard-accessible: visible labels, usable target sizes, accessible names and an obvious focus state.
+- Keep controls clear and keyboard-accessible, with visible labels, usable target sizes, accessible names and an obvious focus state.
+
+## Build
+
+- For apps, workbenches and plugin UI, prioritize scannability, useful density and the host design system. Reuse its colour, surface, border and type tokens. Do not style operational tools like posters.
+- For showcases and landing pages, give sections distinct purposes and a clear visual rhythm. Let the actual product, interface, people or relevant photography carry the page; use decoration only when it supports the subject.
+- Use original or licensed assets. Label samples and proposals. Never invent claims, commands, terms, features or success.
 
 ## Check before delivery
 
